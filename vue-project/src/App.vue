@@ -9,6 +9,28 @@
   </header>
   <main>
       <h1><b>Экскурсии по всему миру</b></h1>
+      <div>
+        <input
+          type="text"
+          v-model="searchQuery"
+          placeholder="Введите название экскурсии"
+          @input="onInput"
+        >
+        <div v-if="searchQuery.length > 0" class="results-container">
+          <div v-if="results.length === 0" class="no-results">
+            <p>Поиск не дал результатов</p>
+            <button @click="resetSearch">Сбросить фильтры</button>
+          </div>
+          <div v-else class="results-grid">
+            <ExcursionsCards
+              v-for="excursion in results"
+              :key="excursion.id"
+              :excursion="excursion"
+            />
+          </div>
+        </div>
+      </div>
+    
         <select id="city" v-model="selectedCityID">
           <option value="">Выбрать город</option>
           <option
@@ -25,6 +47,7 @@
 <script>
 import logoImg from "@/assets/Group.png"
 import nameImg from "@/assets/Vector(2).png"
+import ExcursionsCards from "./components/ExcursionsCards.vue";
 
 export default {
   name: 'App',
@@ -33,12 +56,20 @@ export default {
       logoImg,
       nameImg,
       selectedCityID: '',
-      cities: []
+      cities: [],
+      excursions: [],
+      results: [],
+      searchQuery: '',
+      timer: null
     }
   },
   mounted(){
     console.log('Компонент смонтирован, вызываю fetchCities()')
     this.fetchCitys()
+    this.fetchExcursions()
+  },
+  components: {
+    ExcursionsCards
   },
   methods: {
     async fetchCitys(){
@@ -52,6 +83,43 @@ export default {
       catch(err) {
         this.error = err.message
       }
+    },
+
+    async fetchExcursions(){
+      console.log('fetchExcursions() вызван!')
+      this.error = null  
+      try{
+        const response = await fetch('/excursions.json')
+        if (!response.ok) throw new Error('Ошибка загрузки')
+        this.excursions = await response.json()
+      }
+      catch(err) {
+        this.error = err.message
+      }
+    },
+
+    onInput() {
+      clearTimeout(this.timer)
+      this.timer = setTimeout(() => {
+        this.performSearch()
+      }, 500)
+    },
+
+    performSearch(){
+      const query = this.searchQuery.trim().toLowerCase()
+      console.log("Поиск вызван")
+      if (query === ''){
+        this.result = []
+        return
+      }
+      this.result = this.excursions.filter(excursion => excursion.title.toLowerCase().includes(query))
+      console.log(this.result)
+    },
+
+    resetSearch() {
+      this.searchQuery = ''
+      this.results = []
+      clearTimeout(this.timer)
     }
   }
 
