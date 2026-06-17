@@ -8,38 +8,40 @@
     >
   </header>
   <main>
+    <div class="title">
       <h1><b>Экскурсии по всему миру</b></h1>
-      <div>
+      <div class="input-select">
         <input
+          class="title-input"
           type="text"
           v-model="searchQuery"
           placeholder="Введите название экскурсии"
           @keyup.enter="performSearch" 
         >
-    
-        <select id="city" v-model="selectedCityID">
-          <option value="">Выбрать город</option>
-          <option
-            v-for="city in cities"
-            :key="city.id"
-            :value="city.name"
-          >
-            {{ city.name }}
-          </option>
-        </select>
+          <select id="city" v-model="selectedCityID" class="title-select">
+            <option value="">Выбрать город</option>
+            <option
+              v-for="city in cities"
+              :key="city.id"
+              :value="city.name"
+            >
+              {{ city.name }}
+            </option>
+          </select>
       </div>
+    </div>
 
-      <div v-if="results.length === 0 && ifSearchPerformed" class="no-results">
-        <p>Поиск не дал результатов</p>
-        <button @click="resetSearch">Сбросить фильтры</button>
-      </div>
-      <div v-else class="results-grid">
-          <ExcursionsCards
-            v-for="excursion in results"
-            :key="excursion.id"
-            :excursion="excursion"
-          />
-      </div>
+    <div v-if="results.length === 0 && ifSearchPerformed" class="no-results">
+      <p>Поиск не дал результатов</p>
+      <button @click="resetSearch">Сбросить фильтры</button>
+    </div>
+    <div v-else class="results-grid">
+      <ExcursionsCards
+        v-for="excursion in results"
+        :key="excursion.id"
+        :excursion="excursion"
+      />
+    </div>
   </main>
 </template>
 
@@ -146,12 +148,69 @@ main{
   margin-left: 200px;
   margin-right: 200px;
   margin-top: 30px;
-  display: flex;
-  justify-content: center;
+  position: relative;
 }
 
 h1{
   font-size: 48px;
+}
+
+.title{
+  width: 630px;
+  height: 200px;
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: column;
+  justify-content: space-around;
+  align-items: center;
+}
+
+.title-input{
+  width: 300px;
+  height: 50px;
+  border: 1px solid rgba(163, 163, 163, 0.5);
+  margin-right: 15px;
+  padding-left: 10px;
+  color: #999999;
+  background-color: white;
+}
+
+.title-input:focus, .title-input:active, .title-select:focus, .title-select:active {
+  outline: 2px solid #919292;
+}
+
+.input-select{
+  position: relative;
+}
+
+.input-select::after {
+  content: '⏷';             
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 18px;
+  color: #cac6c6;
+  pointer-events: none;      
+  transition: transform 0.2s; 
+}
+
+
+.title-select{
+  width: 300px;
+  height: 50px;
+  border: 1px solid rgba(163, 163, 163, 0.5);
+  margin-left: 15px;
+  padding-left: 15px;
+  background-color: white;
+  color: #999999;
+  appearance: none;
+  -webkit-appearance: none; /* для Safari и старых Chrome */
+  -moz-appearance: none;
+  padding-right: 30px;
 }
 
 .no-results{
@@ -162,12 +221,16 @@ h1{
   top: 50%;
 }
 
-.result-grid{
-  background-color: bisque;
+.results-grid{
+  position: absolute;
   display: grid;
   grid-template-columns: repeat(3, 1fr); 
-  gap: 20px; 
+  gap: auto; 
   justify-items: center;
+  margin-top: 300px;
+  width: 100%;
+  left: 50%;
+  transform: translate(-50%);
 }
 </style>
 
