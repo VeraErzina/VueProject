@@ -29,17 +29,13 @@
         ✕
         </button>
         </div>
-          <select id="city" v-model="selectedCityID" class="title-select">
-            <option value="">Выбрать город</option>
-            <option
-              v-for="city in cities"
-              :key="city.id"
-              :value="city.id"
-              @click="performSearch"
-            >
-              {{ city.name }}
-            </option>
-          </select>
+          <CitySelect
+            v-model="selectedCityID"
+            :cities="cities"
+            placeholder="Выберите город"
+            @change="performSearch"
+            class="city-select-wrapper"
+          />
       </div>
     </div>
 
@@ -60,7 +56,8 @@
 <script>
 import logoImg from "@/assets/Group.png"
 import nameImg from "@/assets/Vector(2).png"
-import ExcursionsCards from "./components/ExcursionsCards.vue";
+import ExcursionsCards from "./components/ExcursionsCards.vue"
+import CitySelect from "./components/CitySelect.vue"
 
 export default {
   name: 'App',
@@ -73,7 +70,7 @@ export default {
       excursions: [],
       results: [],
       searchQuery: '',
-      ifSearchPerformed: false
+      ifSearchPerformed: false 
     }
   },
   mounted(){
@@ -82,7 +79,8 @@ export default {
     this.fetchExcursions()
   },
   components: {
-    ExcursionsCards
+    ExcursionsCards,
+    CitySelect
   },
   methods: {
     async fetchCitys(){
@@ -117,7 +115,7 @@ export default {
       const query = this.searchQuery.trim().toLowerCase()
       console.log("Поиск вызван")
       if (query === '' && !selectedCity){
-        this.result = []
+        this.results = []
         this.ifSearchPerformed = false
         return
       }
@@ -194,7 +192,9 @@ h1{
 .input-wrapper {
   position: relative;
   display: inline-block;  
-  width: 300px;          
+  width: 300px;  
+  margin-right: 30px;
+  margin-bottom: 6px;
 }
 
 .title-input{
@@ -206,27 +206,13 @@ h1{
   padding-right: 30px;
   color: #999999;
   background-color: white;
+  font-size: 16px;
 }
 
-.title-input:focus, .title-input:active, .title-select:focus, .title-select:active {
+.title-input:focus, .title-input:active {
   outline: 2px solid #919292;
 }
 
-.input-select{
-  position: relative;
-}
-
-.input-select::after {
-  content: '⏷';
-  position: absolute;
-  right: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 18px;
-  color: #cac6c6;
-  pointer-events: none;
-  transition: transform 0.2s;
-}
 
 .clear-btn {
   position: absolute;
@@ -251,18 +237,8 @@ h1{
   outline-offset: 2px;
 }
 
-.title-select{
+.city-select-wrapper {
   width: 300px;
-  height: 50px;
-  border: 1px solid rgba(163, 163, 163, 0.5);
-  margin-left: 15px;
-  padding-left: 15px;
-  background-color: white;
-  color: #999999;
-  appearance: none;
-  -webkit-appearance: none; /* для Safari и старых Chrome */
-  -moz-appearance: none;
-  padding-right: 30px;
 }
 
 .no-results{
