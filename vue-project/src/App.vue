@@ -215,10 +215,28 @@ h1{
 
 .no-results{
   width: 400px;
-  background-color: beige;
-  height: 100px;
+  height: 150px;
   position: fixed;
   top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  flex-direction: column;
+
+  p{
+    font-size: 24px;
+  }
+
+  button{
+    width: 200px;
+    height: 40px;
+    background-color: #00A7FF;
+    border: none;
+    border-radius: 3px;
+    color: white;
+  }
 }
 
 .results-grid{
