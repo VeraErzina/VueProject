@@ -11,6 +11,7 @@
     <div class="title">
       <h1><b>Экскурсии по всему миру</b></h1>
       <div class="input-select">
+        <div class="input-wrapper">
         <input
           class="title-input"
           type="text"
@@ -18,12 +19,23 @@
           placeholder="Введите название экскурсии"
           @keyup.enter="performSearch" 
         >
+        <button
+          v-if="searchQuery.length > 0"
+          class="clear-btn"
+          @click="resetSearch"
+          type="button"
+          aria-label="Очистить"
+        >
+        ✕
+        </button>
+        </div>
           <select id="city" v-model="selectedCityID" class="title-select">
             <option value="">Выбрать город</option>
             <option
               v-for="city in cities"
               :key="city.id"
-              :value="city.name"
+              :value="city.id"
+              @click="performSearch"
             >
               {{ city.name }}
             </option>
@@ -101,19 +113,30 @@ export default {
 
     performSearch(){
       this.ifSearchPerformed = true
+      const selectedCity = this.selectedCityID
       const query = this.searchQuery.trim().toLowerCase()
       console.log("Поиск вызван")
-      if (query === ''){
+      if (query === '' && !selectedCity){
         this.result = []
+        this.ifSearchPerformed = false
         return
       }
-      this.results = this.excursions.filter(excursion => excursion.title.toLowerCase().includes(query))
+      let filtered = this.excursions
+      if (query) {
+        filtered = filtered.filter(excursion => excursion.title.toLowerCase().includes(query))
       console.log(this.results)
+      }
+      if (selectedCity) {
+        filtered = filtered.filter(excursion => excursion.city_id === selectedCity)
+      }
+      this.results = filtered;
+      console.log(this.results);
     },
 
     resetSearch() {
       this.searchQuery = ''
       this.results = []
+      this.selectedCityID = ''
       this.ifSearchPerformed = false
     }
   }
@@ -168,12 +191,19 @@ h1{
   align-items: center;
 }
 
+.input-wrapper {
+  position: relative;
+  display: inline-block;  
+  width: 300px;          
+}
+
 .title-input{
   width: 300px;
   height: 50px;
   border: 1px solid rgba(163, 163, 163, 0.5);
   margin-right: 15px;
   padding-left: 10px;
+  padding-right: 30px;
   color: #999999;
   background-color: white;
 }
@@ -187,17 +217,39 @@ h1{
 }
 
 .input-select::after {
-  content: '⏷';             
+  content: '⏷';
   position: absolute;
   right: 12px;
   top: 50%;
   transform: translateY(-50%);
   font-size: 18px;
   color: #cac6c6;
-  pointer-events: none;      
-  transition: transform 0.2s; 
+  pointer-events: none;
+  transition: transform 0.2s;
 }
 
+.clear-btn {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  font-size: 18px;
+  color: #999;
+  cursor: pointer;
+  line-height: 1;
+  transition: color 0.2s;
+}
+.clear-btn:hover {
+  color: #333;
+}
+.clear-btn:focus-visible {
+  outline: 2px solid #919292; 
+  outline-offset: 2px;
+}
 
 .title-select{
   width: 300px;
@@ -236,6 +288,7 @@ h1{
     border: none;
     border-radius: 3px;
     color: white;
+    cursor: pointer;
   }
 }
 
