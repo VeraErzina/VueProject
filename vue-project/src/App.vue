@@ -14,22 +14,8 @@
           type="text"
           v-model="searchQuery"
           placeholder="Введите название экскурсии"
-          @input="onInput"
+          @keyup.enter="performSearch" 
         >
-        <div v-if="searchQuery.length > 0" class="results-container">
-          <div v-if="results.length === 0" class="no-results">
-            <p>Поиск не дал результатов</p>
-            <button @click="resetSearch">Сбросить фильтры</button>
-          </div>
-          <div v-else class="results-grid">
-            <ExcursionsCards
-              v-for="excursion in results"
-              :key="excursion.id"
-              :excursion="excursion"
-            />
-          </div>
-        </div>
-      </div>
     
         <select id="city" v-model="selectedCityID">
           <option value="">Выбрать город</option>
@@ -41,6 +27,19 @@
             {{ city.name }}
           </option>
         </select>
+      </div>
+
+      <div v-if="results.length === 0 && ifSearchPerformed" class="no-results">
+        <p>Поиск не дал результатов</p>
+        <button @click="resetSearch">Сбросить фильтры</button>
+      </div>
+      <div v-else class="results-grid">
+          <ExcursionsCards
+            v-for="excursion in results"
+            :key="excursion.id"
+            :excursion="excursion"
+          />
+      </div>
   </main>
 </template>
 
@@ -60,7 +59,7 @@ export default {
       excursions: [],
       results: [],
       searchQuery: '',
-      timer: null
+      ifSearchPerformed: false
     }
   },
   mounted(){
@@ -98,28 +97,22 @@ export default {
       }
     },
 
-    onInput() {
-      clearTimeout(this.timer)
-      this.timer = setTimeout(() => {
-        this.performSearch()
-      }, 500)
-    },
-
     performSearch(){
+      this.ifSearchPerformed = true
       const query = this.searchQuery.trim().toLowerCase()
       console.log("Поиск вызван")
       if (query === ''){
         this.result = []
         return
       }
-      this.result = this.excursions.filter(excursion => excursion.title.toLowerCase().includes(query))
-      console.log(this.result)
+      this.results = this.excursions.filter(excursion => excursion.title.toLowerCase().includes(query))
+      console.log(this.results)
     },
 
     resetSearch() {
       this.searchQuery = ''
       this.results = []
-      clearTimeout(this.timer)
+      this.ifSearchPerformed = false
     }
   }
 
@@ -159,6 +152,22 @@ main{
 
 h1{
   font-size: 48px;
+}
+
+.no-results{
+  width: 400px;
+  background-color: beige;
+  height: 100px;
+  position: fixed;
+  top: 50%;
+}
+
+.result-grid{
+  background-color: bisque;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr); 
+  gap: 20px; 
+  justify-items: center;
 }
 </style>
 
